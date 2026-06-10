@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="鲜知冰箱：管理冰箱食材，并根据现有食材推荐菜谱。"
+    />
+    <title>鲜知冰箱</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="鲜知冰箱首页">
+          <span class="brand-mark">鲜</span>
+          <span>鲜知冰箱</span>
+        </a>
+
+        <nav class="nav" aria-label="主导航">
+          <button class="nav-item active" data-view="fridge">
+            <span class="nav-icon">▦</span>我的冰箱
+          </button>
+          <button class="nav-item" data-view="recipes">
+            <span class="nav-icon">♨</span>菜谱推荐
+          </button>
+          <button class="nav-item" data-view="favourites">
+            <span class="nav-icon">☆</span>常用菜谱
+          </button>
+          <button class="nav-item" data-view="shopping">
+            <span class="nav-icon">▤</span>采购清单
+            <span class="nav-badge" id="shoppingNavCount">0</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-tip">
+          <span class="tip-icon">✦</span>
+          <strong>英国厨房小贴士</strong>
+          <p>冷冻豌豆、罐头豆类和切碎番茄很耐放，也很适合快速搭配。</p>
+        </div>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <button class="menu-button" id="menuButton" aria-label="打开菜单">☰</button>
+          <div>
+            <p class="eyebrow" id="todayLabel"></p>
+            <h1 id="pageTitle">我的冰箱</h1>
+          </div>
+          <button class="primary-button" id="openAddModal">
+            <span>＋</span> 添加食材
+          </button>
+        </header>
+
+        <section id="fridgeView" class="view active">
+          <div class="hero-card">
+            <div>
+              <span class="hero-tag">冰箱概览</span>
+              <h2>今天吃点什么？</h2>
+              <p>你的冰箱里有 <strong id="heroCount">0</strong> 种食材，看看英国超市常见食材能搭出什么。</p>
+              <button class="hero-button" id="heroRecipeButton">看看能做什么 <span>→</span></button>
+            </div>
+            <div class="hero-illustration" aria-hidden="true">
+              <span class="plate">🍳</span>
+              <span class="floating-food food-one">🥬</span>
+              <span class="floating-food food-two">🍅</span>
+              <span class="floating-food food-three">🥕</span>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-icon green">▦</div>
+              <div><span>食材种类</span><strong id="totalStat">0</strong></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon amber">!</div>
+              <div><span>即将过期</span><strong id="expiringStat">0</strong></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon coral">×</div>
+              <div><span>已经过期</span><strong id="expiredStat">0</strong></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon blue">♨</div>
+              <div><span>可做菜谱</span><strong id="recipeStat">0</strong></div>
+            </article>
+          </div>
+
+          <div class="section-heading">
+            <div>
+              <h2>食材清单</h2>
+              <p>清楚掌握每一份新鲜</p>
+            </div>
+            <div class="filters" id="categoryFilters"></div>
+          </div>
+
+          <div class="ingredient-grid" id="ingredientGrid"></div>
+          <div class="empty-state hidden" id="ingredientEmpty">
+            <span>🥣</span>
+            <h3>冰箱还是空的</h3>
+            <p>添加第一份食材，马上获得菜谱灵感。</p>
+            <button class="primary-button" id="emptyAddButton">添加食材</button>
+          </div>
+        </section>
+
+        <section id="recipesView" class="view">
+          <div class="recipe-banner">
+            <div>
+              <span class="hero-tag">智能搭配</span>
+              <h2>用已有食材，做一顿好饭</h2>
+              <p>结合英国超市常见包装与食材，按匹配度推荐并优先消耗临期库存。</p>
+            </div>
+            <label class="switch-label">
+              <input type="checkbox" id="expiringFirst" />
+              <span class="switch"></span>
+              优先临期
+            </label>
+          </div>
+          <div class="recipe-toolbar">
+            <div>
+              <h2>推荐菜谱</h2>
+              <p id="recipeSummary">正在计算你的专属菜单</p>
+            </div>
+            <select id="recipeFilter" aria-label="筛选菜谱">
+              <option value="all">全部推荐</option>
+              <option value="ready">无需补货</option>
+              <option value="quick">30 分钟内</option>
+            </select>
+          </div>
+          <div class="recipe-grid" id="recipeGrid"></div>
+          <div class="empty-state hidden" id="recipeEmpty">
+            <span>📝</span>
+            <h3>还没有匹配的菜谱</h3>
+            <p>多添加几种食材，再来看看。</p>
+          </div>
+        </section>
+
+        <section id="favouritesView" class="view">
+          <div class="favourites-header">
+            <div>
+              <span class="hero-tag">每周常做</span>
+              <h2>常用菜谱及所需食材</h2>
+              <p>一眼查看准备情况，缺少的食材可以直接加入采购清单。</p>
+            </div>
+            <div class="favourites-header-actions">
+              <button class="secondary-button" id="editFavourites">✎ 编辑常用菜谱</button>
+              <button class="primary-button" id="openCreateRecipe">＋ 新增菜谱</button>
+            </div>
+          </div>
+
+          <div class="favourites-layout favourites-only">
+            <div class="favourite-recipe-list" id="favouriteRecipeList"></div>
+          </div>
+        </section>
+
+        <section id="shoppingView" class="view">
+          <div class="shopping-page-header">
+            <div>
+              <span class="hero-tag">购物助手</span>
+              <h2>采购清单</h2>
+              <p>从菜谱加入缺少食材，也可以随手记录日常需要购买的东西。</p>
+            </div>
+            <button class="primary-button" id="focusShoppingInput">＋ 添加采购项</button>
+          </div>
+
+          <div class="shopping-stats">
+            <article>
+              <span>待购买</span>
+              <strong id="shoppingCount">0</strong>
+            </article>
+            <article>
+              <span>已买到</span>
+              <strong id="shoppingDoneCount">0</strong>
+            </article>
+          </div>
+
+          <div class="shopping-page-card">
+            <form class="shopping-add-form" id="shoppingAddForm">
+              <input id="shoppingInput" maxlength="30" placeholder="输入食材，例如：牛奶 / milk" required />
+              <button class="primary-button" type="submit">加入清单</button>
+            </form>
+            <div class="shopping-list-heading">
+              <div>
+                <h3>本次采购</h3>
+                <p>勾选已经放进购物篮的食材</p>
+              </div>
+              <button class="text-button" id="clearShoppingList">清空全部</button>
+            </div>
+            <div id="shoppingList"></div>
+            <div class="shopping-empty" id="shoppingEmpty">
+              <span>✓</span>
+              <h3>清单还是空的</h3>
+              <p>从常用菜谱添加缺少食材，或在上方手动输入。</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal-backdrop hidden" id="modalBackdrop">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">记录新鲜</p>
+            <h2 id="modalTitle">添加食材</h2>
+          </div>
+          <button class="close-button" id="closeModal" aria-label="关闭">×</button>
+        </div>
+        <div class="add-methods" id="addMethods">
+          <button type="button" class="add-method active" data-method="manual">
+            <span>✎</span>
+            <strong>手动添加</strong>
+            <small>填写名称和保质期</small>
+          </button>
+          <button type="button" class="add-method" data-method="food">
+            <span>▣</span>
+            <strong>拍食材</strong>
+            <small>拍照识别单个或多个食材</small>
+          </button>
+          <button type="button" class="add-method" data-method="receipt">
+            <span>▤</span>
+            <strong>拍小票</strong>
+            <small>一次识别本次购物</small>
+          </button>
+        </div>
+        <form id="ingredientForm">
+          <input type="hidden" id="editingId" />
+          <input type="hidden" id="sourceShoppingId" />
+          <label>
+            食材名称
+            <input id="ingredientName" required maxlength="30" list="ukIngredientSuggestions" placeholder="例如：西红柿 / tomato" />
+            <datalist id="ukIngredientSuggestions">
+              <option value="西红柿" label="tomato"></option>
+              <option value="鸡蛋" label="egg / eggs"></option>
+              <option value="牛奶" label="milk"></option>
+              <option value="鸡胸肉" label="chicken breast"></option>
+              <option value="三文鱼" label="salmon"></option>
+              <option value="牛肉末" label="beef mince"></option>
+              <option value="香肠" label="sausages"></option>
+              <option value="土豆" label="potatoes"></option>
+              <option value="西兰花" label="broccoli"></option>
+              <option value="西葫芦" label="courgette"></option>
+              <option value="蘑菇" label="mushrooms"></option>
+              <option value="冷冻豌豆" label="frozen peas"></option>
+              <option value="鹰嘴豆罐头" label="tinned chickpeas"></option>
+              <option value="金枪鱼罐头" label="tinned tuna"></option>
+              <option value="切碎番茄罐头" label="tinned tomatoes"></option>
+              <option value="切达奶酪" label="cheddar"></option>
+              <option value="希腊酸奶" label="Greek yoghurt"></option>
+              <option value="意面" label="pasta"></option>
+              <option value="卷饼" label="wraps"></option>
+            </datalist>
+          </label>
+          <div class="form-row">
+            <label>
+              分类
+              <select id="ingredientCategory">
+                <option>蔬菜</option>
+                <option>水果</option>
+                <option>肉蛋</option>
+                <option>乳品</option>
+                <option>主食</option>
+                <option>冷冻</option>
+                <option>罐头</option>
+                <option>其他</option>
+              </select>
+            </label>
+            <label>
+              数量
+              <input id="ingredientQuantity" required maxlength="16" placeholder="例如：500 g / 1 pack" />
+            </label>
+          </div>
+          <label>
+            保质期至（选填）
+            <input id="ingredientExpiry" type="date" />
+          </label>
+          <div class="modal-actions">
+            <button type="button" class="secondary-button" id="cancelModal">取消</button>
+            <button type="submit" class="primary-button">保存食材</button>
+          </div>
+        </form>
+        <section class="scan-panel hidden" id="scanPanel">
+          <input
+            class="hidden"
+            id="scanInput"
+            type="file"
+            accept="image/*"
+            capture="environment"
+          />
+          <button type="button" class="upload-zone" id="chooseScanImage">
+            <span class="upload-icon" id="uploadIcon">▣</span>
+            <strong id="uploadTitle">拍摄或上传食材照片</strong>
+            <small>支持 JPG、PNG、HEIC，图片仅在本机处理</small>
+          </button>
+          <div class="scan-preview hidden" id="scanPreview">
+            <img id="scanPreviewImage" alt="待识别图片预览" />
+            <div>
+              <strong id="scanFileName"></strong>
+              <button type="button" class="text-button" id="replaceScanImage">更换图片</button>
+            </div>
+          </div>
+          <button type="button" class="primary-button scan-button hidden" id="runRecognition">
+            开始识别
+          </button>
+          <div class="recognition-loading hidden" id="recognitionLoading">
+            <span></span>
+            正在识别图片中的食材…
+          </div>
+          <div class="recognition-results hidden" id="recognitionResults">
+            <div class="results-heading">
+              <div>
+                <strong>识别结果</strong>
+                <small>请确认食材和预计保质期</small>
+              </div>
+              <button type="button" class="text-button" id="selectAllResults">全选</button>
+            </div>
+            <div id="recognizedItems"></div>
+            <p class="recognition-note">当前为本地原型识别流程；接入视觉模型后可返回图片中的真实食材。</p>
+            <div class="modal-actions">
+              <button type="button" class="secondary-button" id="cancelScan">取消</button>
+              <button type="button" class="primary-button" id="addRecognizedItems">加入冰箱</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="recipeDetailBackdrop">
+      <article class="recipe-detail-modal" role="dialog" aria-modal="true" aria-labelledby="recipeDetailTitle">
+        <button class="close-button recipe-detail-close" id="closeRecipeDetail" aria-label="关闭菜谱">×</button>
+        <img id="recipeDetailImage" alt="" />
+        <div class="recipe-detail-body">
+          <div class="recipe-detail-heading">
+            <div>
+              <p class="eyebrow">详细做法</p>
+              <h2 id="recipeDetailTitle"></h2>
+            </div>
+            <div class="recipe-detail-meta" id="recipeDetailMeta"></div>
+          </div>
+          <p class="recipe-detail-description" id="recipeDetailDescription"></p>
+          <section>
+            <div class="detail-section-title">
+              <h3>所需食材</h3>
+              <button class="text-button hidden" id="detailAddShopping">缺少食材加入采购清单</button>
+            </div>
+            <div class="detail-ingredients" id="recipeDetailIngredients"></div>
+          </section>
+          <section>
+            <h3>制作步骤</h3>
+            <ol class="recipe-steps" id="recipeDetailSteps"></ol>
+          </section>
+        </div>
+      </article>
+    </div>
+
+    <div class="modal-backdrop hidden" id="favouritesEditorBackdrop">
+      <div class="favourites-editor-modal" role="dialog" aria-modal="true" aria-labelledby="favouritesEditorTitle">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">个性化设置</p>
+            <h2 id="favouritesEditorTitle">编辑常用菜谱</h2>
+          </div>
+          <button class="close-button" id="closeFavouritesEditor" aria-label="关闭">×</button>
+        </div>
+        <p class="editor-description">选择经常制作的菜谱，它们会显示在常用菜谱页面。</p>
+        <div class="favourites-editor-grid" id="favouritesEditorGrid"></div>
+        <div class="modal-actions editor-actions">
+          <span id="favouritesSelectionCount">已选择 0 道</span>
+          <button type="button" class="secondary-button" id="cancelFavouritesEditor">取消</button>
+          <button type="button" class="primary-button" id="saveFavouritesEditor">保存设置</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="createRecipeBackdrop">
+      <div class="create-recipe-modal" role="dialog" aria-modal="true" aria-labelledby="createRecipeTitle">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">我的厨房</p>
+            <h2 id="createRecipeTitle">新增菜谱</h2>
+          </div>
+          <button class="close-button" id="closeCreateRecipe" aria-label="关闭">×</button>
+        </div>
+        <form id="createRecipeForm">
+          <label>
+            菜谱名称
+            <input id="newRecipeName" required maxlength="30" placeholder="例如：妈妈的咖喱鸡" />
+          </label>
+          <div class="form-row">
+            <label>
+              烹饪时间（分钟）
+              <input id="newRecipeTime" type="number" min="1" max="300" value="30" required />
+            </label>
+            <label>
+              难度
+              <select id="newRecipeDifficulty">
+                <option>简单</option>
+                <option>中等</option>
+                <option>较难</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            菜谱简介
+            <textarea id="newRecipeDescription" maxlength="120" placeholder="简单描述这道菜的特点"></textarea>
+          </label>
+          <label>
+            所需食材
+            <textarea id="newRecipeIngredients" required placeholder="用逗号或换行分隔，例如：chicken, potatoes, onion"></textarea>
+            <small>英文食材保存时会自动转换成中文。</small>
+          </label>
+          <label>
+            可选食材
+            <input id="newRecipeOptional" placeholder="例如：柠檬、香菜" />
+          </label>
+          <label>
+            制作步骤
+            <textarea id="newRecipeSteps" required class="steps-input" placeholder="每行填写一个步骤"></textarea>
+          </label>
+          <label>
+            菜品图片（选填）
+            <input id="newRecipeImage" type="file" accept="image/*" />
+          </label>
+          <div class="new-recipe-image-preview hidden" id="newRecipeImagePreview">
+            <img id="newRecipePreviewImage" alt="菜品图片预览" />
+            <span id="newRecipeImageName"></span>
+          </div>
+          <label class="inline-checkbox">
+            <input id="addNewRecipeToFavourites" type="checkbox" checked />
+            同时加入常用菜谱
+          </label>
+          <div class="modal-actions">
+            <button type="button" class="secondary-button" id="cancelCreateRecipe">取消</button>
+            <button type="submit" class="primary-button">保存菜谱</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
